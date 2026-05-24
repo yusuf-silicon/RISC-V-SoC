@@ -1,0 +1,492 @@
+#-----------------------------------------------------------
+# Vivado v2025.1 (64-bit)
+# SW Build 6140274 on Thu May 22 00:12:29 MDT 2025
+# IP Build 6138677 on Thu May 22 03:10:11 MDT 2025
+# SharedData Build 6139179 on Tue May 20 17:58:58 MDT 2025
+# Start of session at: Sat Mar 28 02:41:24 2026
+# Process ID         : 11244
+# Current directory  : C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/build/vivado/soc_riscv_chacha20/soc_riscv_chacha20.runs/synth_1
+# Command line       : vivado.exe -log top.vds -product Vivado -mode batch -messageDb vivado.pb -notrace -source top.tcl
+# Log file           : C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/build/vivado/soc_riscv_chacha20/soc_riscv_chacha20.runs/synth_1/top.vds
+# Journal file       : C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/build/vivado/soc_riscv_chacha20/soc_riscv_chacha20.runs/synth_1\vivado.jou
+# Running On         : DESKTOP-9T3L2UE
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 19045
+# Processor Detail   : Intel(R) Core(TM) i7-4870HQ CPU @ 2.50GHz
+# CPU Frequency      : 2494 MHz
+# CPU Physical cores : 4
+# CPU Logical cores  : 8
+# Host memory        : 17050 MB
+# Swap memory        : 4215 MB
+# Total Virtual      : 21265 MB
+# Available Virtual  : 3810 MB
+#-----------------------------------------------------------
+source top.tcl -notrace
+create_project: Time (s): cpu = 00:00:10 ; elapsed = 00:00:07 . Memory (MB): peak = 503.945 ; gain = 211.477
+Command: read_checkpoint -auto_incremental -incremental {C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/build/vivado/soc_riscv_chacha20/soc_riscv_chacha20.srcs/utils_1/imports/synth_1/top.dcp}
+INFO: [Vivado 12-5825] Read reference checkpoint from C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/build/vivado/soc_riscv_chacha20/soc_riscv_chacha20.srcs/utils_1/imports/synth_1/top.dcp for incremental synthesis
+INFO: [Vivado 12-7989] Please ensure there are no constraint changes
+Command: synth_design -top top -part xc7a35tcpg236-1
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7a35t'
+INFO: [Designutils 20-5440] No compile time benefit to using incremental synthesis; A full resynthesis will be run
+INFO: [Designutils 20-4379] Flow is switching to default flow due to incremental criteria not met. If you would like to alter this behaviour and have the flow terminate instead, please set the following parameter config_implementation {autoIncr.Synth.RejectBehavior Terminate}
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 2 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 16128
+---------------------------------------------------------------------------------
+Starting Synthesize : Time (s): cpu = 00:00:08 ; elapsed = 00:00:08 . Memory (MB): peak = 1013.129 ; gain = 497.531
+---------------------------------------------------------------------------------
+INFO: [Synth 8-11241] undeclared symbol 'PCSrc', assumed default net type 'wire' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/single_cycle_processor.sv:23]
+INFO: [Synth 8-11241] undeclared symbol 'reset_n', assumed default net type 'wire' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/single_cycle_riscv_if.sv:55]
+INFO: [Synth 8-11241] undeclared symbol 'start_pulse', assumed default net type 'wire' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/single_cycle_riscv_if.sv:73]
+INFO: [Synth 8-6157] synthesizing module 'top' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/top.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'riscvsingle' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/single_cycle_processor.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'controller' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/controller.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'maindec' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/main_decoder.sv:1]
+INFO: [Synth 8-6155] done synthesizing module 'maindec' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/main_decoder.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'aludec' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/alu_decoder.sv:1]
+INFO: [Synth 8-6155] done synthesizing module 'aludec' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/alu_decoder.sv:1]
+INFO: [Synth 8-6155] done synthesizing module 'controller' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/controller.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'datapath' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/data_path.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'flopr' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/additional components/resettable_ff.sv:1]
+	Parameter WIDTH bound to: 32 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'flopr' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/additional components/resettable_ff.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'adder' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/additional components/adder.sv:1]
+INFO: [Synth 8-6155] done synthesizing module 'adder' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/additional components/adder.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'mux2' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/additional components/2to1_mux.sv:1]
+	Parameter WIDTH bound to: 32 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'mux2' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/additional components/2to1_mux.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'regfile' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/register_file.sv:1]
+INFO: [Synth 8-6155] done synthesizing module 'regfile' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/register_file.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'extend' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/additional components/extend_unit.sv:1]
+INFO: [Synth 8-226] default block is never used [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/additional components/extend_unit.sv:8]
+INFO: [Synth 8-6155] done synthesizing module 'extend' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/additional components/extend_unit.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'alu' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/alu.sv:1]
+INFO: [Synth 8-6155] done synthesizing module 'alu' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/alu.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'mux3' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/additional components/3to1_mux.sv:1]
+	Parameter WIDTH bound to: 32 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'mux3' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/additional components/3to1_mux.sv:1]
+INFO: [Synth 8-6155] done synthesizing module 'datapath' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/data_path.sv:1]
+INFO: [Synth 8-6155] done synthesizing module 'riscvsingle' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/single_cycle_processor.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'imem' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/instruction_memory.sv:1]
+INFO: [Synth 8-6155] done synthesizing module 'imem' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/instruction_memory.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'dmem' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/data_memory.sv:1]
+INFO: [Synth 8-6155] done synthesizing module 'dmem' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/riscv components/data_memory.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'sc_riscv_if' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/single_cycle_riscv_if.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'chacha20_top' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/chacha20_top.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'core' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/core.sv:23]
+INFO: [Synth 8-6157] synthesizing module 'key_manager' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:3]
+INFO: [Synth 8-3876] $readmem data file 'C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/4.0 - ChaCha20 Hardware Accelerator RISC-V/data/constants.txt' is read successfully [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:33]
+INFO: [Synth 8-3876] $readmem data file 'C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/4.0 - ChaCha20 Hardware Accelerator RISC-V/data/keys.txt' is read successfully [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:34]
+INFO: [Synth 8-226] default block is never used [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:86]
+WARNING: [Synth 8-11581] system function call 'urandom' not supported [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:148]
+INFO: [Synth 8-6155] done synthesizing module 'key_manager' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'quarter_round' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:3]
+INFO: [Synth 8-155] case statement is not full and has no default [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:123]
+INFO: [Synth 8-6155] done synthesizing module 'quarter_round' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:3]
+INFO: [Synth 8-226] default block is never used [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/core.sv:132]
+INFO: [Synth 8-6155] done synthesizing module 'core' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/core.sv:23]
+INFO: [Synth 8-6155] done synthesizing module 'chacha20_top' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/chacha20_top.sv:3]
+INFO: [Synth 8-155] case statement is not full and has no default [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/single_cycle_riscv_if.sv:124]
+INFO: [Synth 8-6155] done synthesizing module 'sc_riscv_if' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/single_cycle_riscv_if.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'addr_decode' [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/additional components/2to1_inline_mux.sv:1]
+INFO: [Synth 8-6155] done synthesizing module 'addr_decode' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/additional components/2to1_inline_mux.sv:1]
+INFO: [Synth 8-6155] done synthesizing module 'top' (0#1) [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/top.sv:1]
+WARNING: [Synth 8-7137] Register keySetReg_reg[15] in module key_manager has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:137]
+WARNING: [Synth 8-7137] Register keySetReg_reg[14] in module key_manager has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:137]
+WARNING: [Synth 8-7137] Register keySetReg_reg[13] in module key_manager has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:137]
+WARNING: [Synth 8-7137] Register keySetReg_reg[12] in module key_manager has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:137]
+WARNING: [Synth 8-7137] Register keySetReg_reg[11] in module key_manager has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:137]
+WARNING: [Synth 8-7137] Register keySetReg_reg[10] in module key_manager has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:137]
+WARNING: [Synth 8-7137] Register keySetReg_reg[9] in module key_manager has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:137]
+WARNING: [Synth 8-7137] Register keySetReg_reg[8] in module key_manager has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:137]
+WARNING: [Synth 8-7137] Register keySetReg_reg[7] in module key_manager has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:137]
+WARNING: [Synth 8-7137] Register keySetReg_reg[6] in module key_manager has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:137]
+WARNING: [Synth 8-7137] Register keySetReg_reg[5] in module key_manager has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:137]
+WARNING: [Synth 8-7137] Register keySetReg_reg[4] in module key_manager has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:137]
+WARNING: [Synth 8-7137] Register keySetReg_reg[3] in module key_manager has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:137]
+WARNING: [Synth 8-7137] Register keySetReg_reg[2] in module key_manager has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:137]
+WARNING: [Synth 8-7137] Register keySetReg_reg[1] in module key_manager has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:137]
+WARNING: [Synth 8-7137] Register keySetReg_reg[0] in module key_manager has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:137]
+WARNING: [Synth 8-7137] Register keyWordReg_reg in module key_manager has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/key_manager.sv:180]
+WARNING: [Synth 8-7137] Register keySet_reg[15] in module quarter_round has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:130]
+WARNING: [Synth 8-7137] Register keySet_reg[14] in module quarter_round has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:130]
+WARNING: [Synth 8-7137] Register keySet_reg[13] in module quarter_round has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:130]
+WARNING: [Synth 8-7137] Register keySet_reg[12] in module quarter_round has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:130]
+WARNING: [Synth 8-7137] Register keySet_reg[11] in module quarter_round has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:130]
+WARNING: [Synth 8-7137] Register keySet_reg[10] in module quarter_round has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:130]
+WARNING: [Synth 8-7137] Register keySet_reg[9] in module quarter_round has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:130]
+WARNING: [Synth 8-7137] Register keySet_reg[8] in module quarter_round has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:130]
+WARNING: [Synth 8-7137] Register keySet_reg[7] in module quarter_round has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:130]
+WARNING: [Synth 8-7137] Register keySet_reg[6] in module quarter_round has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:130]
+WARNING: [Synth 8-7137] Register keySet_reg[5] in module quarter_round has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:130]
+WARNING: [Synth 8-7137] Register keySet_reg[4] in module quarter_round has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:130]
+WARNING: [Synth 8-7137] Register keySet_reg[3] in module quarter_round has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:130]
+WARNING: [Synth 8-7137] Register keySet_reg[2] in module quarter_round has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:130]
+WARNING: [Synth 8-7137] Register keySet_reg[1] in module quarter_round has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:130]
+WARNING: [Synth 8-7137] Register keySet_reg[0] in module quarter_round has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:130]
+WARNING: [Synth 8-7137] Register keyWord_reg in module quarter_round has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/quarter_round.sv:171]
+WARNING: [Synth 8-7137] Register valueReg_reg in module core has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/core.sv:188]
+WARNING: [Synth 8-7137] Register keySetReg_reg in module core has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/core.sv:112]
+WARNING: [Synth 8-7137] Register input_val_reg in module sc_riscv_if has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code 
+WARNING: [Synth 8-7137] Register value_reg in module sc_riscv_if has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/single_cycle_riscv_if.sv:57]
+WARNING: [Synth 8-7137] Register nonce_reg in module sc_riscv_if has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/rtl/chacha20/single_cycle_riscv_if.sv:60]
+WARNING: [Synth 8-7137] Register output_val_reg in module sc_riscv_if has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code 
+WARNING: [Synth 8-4767] Trying to implement RAM 'output_val_reg' in registers. Block RAM or DRAM implementation is not possible; see log for reasons.
+Reason is one or more of the following :
+	1: RAM is sensitive to asynchronous reset signal. this RTL style is not supported. 
+RAM "output_val_reg" dissolved into registers
+WARNING: [Synth 8-4767] Trying to implement RAM 'input_val_reg' in registers. Block RAM or DRAM implementation is not possible; see log for reasons.
+Reason is one or more of the following :
+	1: RAM is sensitive to asynchronous reset signal. this RTL style is not supported. 
+RAM "input_val_reg" dissolved into registers
+WARNING: [Synth 8-7129] Port a[31] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[30] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[29] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[28] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[27] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[26] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[25] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[24] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[23] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[22] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[21] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[20] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[19] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[18] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[17] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[16] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[15] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[14] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[13] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[12] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[11] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[10] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[9] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[8] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[1] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[0] in module dmem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[1] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[0] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port Instr[6] in module datapath is either unconnected or has no load
+WARNING: [Synth 8-7129] Port Instr[5] in module datapath is either unconnected or has no load
+WARNING: [Synth 8-7129] Port Instr[4] in module datapath is either unconnected or has no load
+WARNING: [Synth 8-7129] Port Instr[3] in module datapath is either unconnected or has no load
+WARNING: [Synth 8-7129] Port Instr[2] in module datapath is either unconnected or has no load
+WARNING: [Synth 8-7129] Port Instr[1] in module datapath is either unconnected or has no load
+WARNING: [Synth 8-7129] Port Instr[0] in module datapath is either unconnected or has no load
+---------------------------------------------------------------------------------
+Finished Synthesize : Time (s): cpu = 00:00:11 ; elapsed = 00:00:11 . Memory (MB): peak = 1147.457 ; gain = 631.859
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:12 ; elapsed = 00:00:12 . Memory (MB): peak = 1147.457 ; gain = 631.859
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7a35tcpg236-1
+---------------------------------------------------------------------------------
+INFO: [Device 21-403] Loading part xc7a35tcpg236-1
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:12 ; elapsed = 00:00:12 . Memory (MB): peak = 1147.457 ; gain = 631.859
+---------------------------------------------------------------------------------
+INFO: [Synth 8-802] inferred FSM for state register 'current_state_reg' in module 'key_manager'
+INFO: [Synth 8-802] inferred FSM for state register 'current_state_reg' in module 'core'
+INFO: [Synth 8-802] inferred FSM for state register 'current_state_reg' in module 'sc_riscv_if'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                     KEY |                               00 |                               01
+                 COUNTER |                               01 |                               10
+                    SEND |                               10 |                               11
+                   NONCE |                               11 |                               00
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'current_state_reg' using encoding 'sequential' in module 'key_manager'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                    IDLE |                               00 |                               00
+                 KEY_OPR |                               01 |                               01
+                 VAL_OPR |                               10 |                               10
+                    SEND |                               11 |                               11
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'current_state_reg' using encoding 'sequential' in module 'core'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                    IDLE |                              001 |                               00
+                   INPUT |                              010 |                               01
+                    FLAG |                              100 |                               10
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'current_state_reg' using encoding 'one-hot' in module 'sc_riscv_if'
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:19 ; elapsed = 00:00:17 . Memory (MB): peak = 1181.121 ; gain = 665.523
+---------------------------------------------------------------------------------
+No constraint files found.
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input   32 Bit       Adders := 25    
+	   3 Input   32 Bit       Adders := 1     
++---XORs : 
+	   2 Input     32 Bit         XORs := 2     
++---Registers : 
+	              512 Bit    Registers := 2     
+	               32 Bit    Registers := 88    
+	                4 Bit    Registers := 1     
+	                1 Bit    Registers := 28    
++---Muxes : 
+	   2 Input  512 Bit        Muxes := 1     
+	   4 Input  512 Bit        Muxes := 2     
+	   2 Input   32 Bit        Muxes := 23    
+	   4 Input   32 Bit        Muxes := 13    
+	 105 Input   32 Bit        Muxes := 1     
+	   5 Input   32 Bit        Muxes := 1     
+	  10 Input   32 Bit        Muxes := 4     
+	   9 Input   32 Bit        Muxes := 4     
+	   3 Input   32 Bit        Muxes := 3     
+	   2 Input    3 Bit        Muxes := 2     
+	   5 Input    3 Bit        Muxes := 1     
+	   4 Input    2 Bit        Muxes := 2     
+	   2 Input    2 Bit        Muxes := 3     
+	   2 Input    1 Bit        Muxes := 39    
+	   4 Input    1 Bit        Muxes := 61    
+	  10 Input    1 Bit        Muxes := 12    
+	   5 Input    1 Bit        Muxes := 1     
+	   3 Input    1 Bit        Muxes := 16    
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 90 (col length:60)
+BRAMs: 100 (col length: RAMB18 60 RAMB36 30)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+No constraint files found.
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-7080] Parallel synthesis criteria is not met
+WARNING: [Synth 8-7129] Port a[31] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[30] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[29] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[28] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[27] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[26] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[25] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[24] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[23] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[22] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[21] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[20] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[19] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[18] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[17] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[16] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[15] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[14] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[13] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[12] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[11] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[10] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[9] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[1] in module imem is either unconnected or has no load
+WARNING: [Synth 8-7129] Port a[0] in module imem is either unconnected or has no load
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:35 ; elapsed = 00:00:34 . Memory (MB): peak = 1399.090 ; gain = 883.492
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+Distributed RAM: Preliminary Mapping Report (see note below)
++------------+--------------+-----------+----------------------+----------------+
+|Module Name | RTL Object   | Inference | Size (Depth x Width) | Primitives     | 
++------------+--------------+-----------+----------------------+----------------+
+|rvsingle    | dp/rf/rf_reg | Implied   | 32 x 32              | RAM32M x 12    | 
+|top         | dmem/RAM_reg | Implied   | 64 x 32              | RAM64X1S x 32  | 
++------------+--------------+-----------+----------------------+----------------+
+
+Note: The table above is a preliminary report that shows the Distributed RAMs at the current stage of the synthesis flow. Some Distributed RAMs may be reimplemented as non Distributed RAM primitives later in the synthesis flow. Multiple instantiated RAMs are reported only once.
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+No constraint files found.
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:00:35 ; elapsed = 00:00:34 . Memory (MB): peak = 1399.090 ; gain = 883.492
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+Distributed RAM: Final Mapping Report
++------------+--------------+-----------+----------------------+----------------+
+|Module Name | RTL Object   | Inference | Size (Depth x Width) | Primitives     | 
++------------+--------------+-----------+----------------------+----------------+
+|rvsingle    | dp/rf/rf_reg | Implied   | 32 x 32              | RAM32M x 12    | 
+|top         | dmem/RAM_reg | Implied   | 64 x 32              | RAM64X1S x 32  | 
++------------+--------------+-----------+----------------------+----------------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:00:38 ; elapsed = 00:00:37 . Memory (MB): peak = 1399.090 ; gain = 883.492
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:00:44 ; elapsed = 00:00:43 . Memory (MB): peak = 1557.410 ; gain = 1041.812
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:44 ; elapsed = 00:00:43 . Memory (MB): peak = 1557.410 ; gain = 1041.812
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:45 ; elapsed = 00:00:44 . Memory (MB): peak = 1557.410 ; gain = 1041.812
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:00:45 ; elapsed = 00:00:44 . Memory (MB): peak = 1557.410 ; gain = 1041.812
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:45 ; elapsed = 00:00:44 . Memory (MB): peak = 1557.410 ; gain = 1041.812
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:00:45 ; elapsed = 00:00:44 . Memory (MB): peak = 1557.410 ; gain = 1041.812
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+Static Shift Register Report:
++------------+----------------------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+|Module Name | RTL Name                                     | Length | Width | Reset Signal | Pull out first Reg | Pull out last Reg | SRL16E | SRLC32E | 
++------------+----------------------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+|top         | chacha20/entity/core_entity/valueReg_reg[31] | 16     | 32    | NO           | NO                 | YES               | 32     | 0       | 
++------------+----------------------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+---------+------+
+|      |Cell     |Count |
++------+---------+------+
+|1     |BUFG     |     1|
+|2     |CARRY4   |   246|
+|3     |LUT1     |    34|
+|4     |LUT2     |   723|
+|5     |LUT3     |   315|
+|6     |LUT4     |    94|
+|7     |LUT5     |   150|
+|8     |LUT6     |   762|
+|9     |MUXF7    |   145|
+|10    |MUXF8    |    64|
+|11    |RAM32M   |    10|
+|12    |RAM32X1D |     4|
+|13    |RAM64X1S |    32|
+|14    |SRL16E   |    32|
+|15    |FDCE     |   613|
+|16    |FDPE     |     2|
+|17    |FDRE     |  1184|
+|18    |IBUF     |     2|
+|19    |OBUF     |    97|
++------+---------+------+
+
+Report Instance Areas: 
++------+-----------------------------+--------------+------+
+|      |Instance                     |Module        |Cells |
++------+-----------------------------+--------------+------+
+|1     |top                          |              |  4510|
+|2     |  chacha20                   |sc_riscv_if   |  3616|
+|3     |    entity                   |chacha20_top  |  1464|
+|4     |      core_entity            |core          |  1464|
+|5     |        key_manager_entity   |key_manager   |   399|
+|6     |        quarter_round_entity |quarter_round |   372|
+|7     |  dmem                       |dmem          |    32|
+|8     |  rvsingle                   |riscvsingle   |   762|
+|9     |    dp                       |datapath      |   762|
+|10    |      alu                    |alu           |    26|
+|11    |      pcadd4                 |adder         |     8|
+|12    |      pcaddbranch            |adder_0       |     8|
+|13    |      pcreg                  |flopr         |   705|
+|14    |      rf                     |regfile       |    15|
++------+-----------------------------+--------------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:45 ; elapsed = 00:00:44 . Memory (MB): peak = 1557.410 ; gain = 1041.812
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 104 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:45 ; elapsed = 00:00:44 . Memory (MB): peak = 1557.410 ; gain = 1041.812
+Synthesis Optimization Complete : Time (s): cpu = 00:00:45 ; elapsed = 00:00:44 . Memory (MB): peak = 1557.410 ; gain = 1041.812
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.075 . Memory (MB): peak = 1571.492 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 501 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 1 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1685.441 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 46 instances were transformed.
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 10 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 4 instances
+  RAM64X1S => RAM64X1S (RAMS64E): 32 instances
+
+Synth Design complete | Checksum: 779467e7
+INFO: [Common 17-83] Releasing license: Synthesis
+74 Infos, 104 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:00:48 ; elapsed = 00:00:49 . Memory (MB): peak = 1685.441 ; gain = 1174.887
+Write ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.040 . Memory (MB): peak = 1685.441 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/5.0 Encryption Accelerated RISC-V Processor/build/vivado/soc_riscv_chacha20/soc_riscv_chacha20.runs/synth_1/top.dcp' has been generated.
+INFO: [Vivado 12-24828] Executing command : report_utilization -file top_utilization_synth.rpt -pb top_utilization_synth.pb
+INFO: [Common 17-206] Exiting Vivado at Sat Mar 28 02:42:23 2026...

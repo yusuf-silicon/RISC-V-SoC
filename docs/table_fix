@@ -1,0 +1,62 @@
+Total On-Chip Power (W)  | 106.827
+Dynamic (W)              | 106.342                          
+Device Static (W)        | 0.485                            
+Effective TJA (C/W)      | 5.0                              
+Max Ambient (C)          | 0.0                              
+Junction Temperature (C) | 125.0                                                          
+
+
+On-Chip                  | Power (W) | Used     | Available | Utilization (%)
+Slice Logic              |    15.533 |     4500 |       --- |             ---
+  LUT as Logic           |    14.200 |     1685 |     20800 |            8.10
+  LUT as Distributed RAM |     0.649 |       76 |      9600 |            0.79
+  CARRY4                 |     0.391 |      246 |      8150 |            3.02
+  F7/F8 Muxes            |     0.218 |      209 |     32600 |            0.64
+  Register               |     0.065 |     1799 |     41600 |            4.32
+  BUFG                   |     0.006 |        1 |        32 |            3.13
+  LUT as Shift Register  |     0.004 |       16 |      9600 |            0.17
+  Others                 |     0.000 |       15 |       --- |             ---
+Signals                  |    20.883 |     3554 |       --- |             ---
+I/O                      |    69.927 |       99 |       106 |           93.40
+Static Power             |     0.485 |          |           |                
+Total                    |   106.827 |          |           |                
+
+
+Name                                        |      # nets
+# of logical nets                           |        5272
+    # of nets not needing routing           |        1716
+        # of internally routed Nets         |        1692
+        # of nets with no loads             |          24
+    # of routable nets                      |        3556
+        # of fully routed nets              |        3556
+    # of nets with routing errors           |           0
+
+
+         Site Type         | Used | Fixed | Prohibited | Available | Util%
+Slice LUTs                 | 1777 |     0 |          0 |     20800 |  8.54
+  LUT as Logic             | 1685 |     0 |          0 |     20800 |  8.10
+  LUT as Memory            |   92 |     0 |          0 |      9600 |  0.96
+    LUT as Distributed RAM |   76 |     0 |            |           |      
+    LUT as Shift Register  |   16 |     0 |            |           |      
+Slice Registers            | 1799 |     0 |          0 |     41600 |  4.32
+  Register as Flip Flop    | 1799 |     0 |          0 |     41600 |  4.32
+  Register as Latch        |    0 |     0 |          0 |     41600 |  0.00
+F7 Muxes                   |  145 |     0 |          0 |     16300 |  0.89
+F8 Muxes                   |   64 |     0 |          0 |      8150 |  0.79
+
+
+      |Instance                     |Module        |Cells 
+1     |top                          |              |  4510
+2     |  chacha20                   |sc_riscv_if   |  3616
+3     |    entity                   |chacha20_top  |  1464
+4     |      core_entity            |core          |  1464
+5     |        key_manager_entity   |key_manager   |   399
+6     |        quarter_round_entity |quarter_round |   372
+7     |  dmem                       |dmem          |    32
+8     |  rvsingle                   |riscvsingle   |   762
+9     |    dp                       |datapath      |   762
+10    |      alu                    |alu           |    26
+11    |      pcadd4                 |adder         |     8
+12    |      pcaddbranch            |adder_0       |     8
+13    |      pcreg                  |flopr         |   705
+14    |      rf                     |regfile       |    15

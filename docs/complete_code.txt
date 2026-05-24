@@ -1,0 +1,1560 @@
+module top(
+    input logic clk, reset,
+    output logic [31:0] WriteData, DataAdr,
+    output logic MemWrite,
+    output logic [31:0] debug_pc
+);
+
+// CPU Logic
+logic [31:0] PC, Instr, ReadData;
+// wire for chacha20
+logic chacha_we                  ;
+logic [31:0] chacha_a, chacha_wd ;
+logic [31:0] chacha_rd           ;
+// wire for memory
+logic        dmem_we    ; //clk, MemWrite, DataAdr, WriteData, ReadData - Original names
+logic [31:0] dmem_a, dmem_wd ;
+logic [31:0] dmem_rd    ;
+
+// instantiate processor and memories
+riscvsingle rvsingle(clk, reset, PC, Instr, MemWrite, DataAdr, WriteData, ReadData);
+imem imem(PC, Instr);
+
+dmem dmem(clk, dmem_we, dmem_a, dmem_wd, dmem_rd);
+sc_riscv_if chacha20(clk, reset,  chacha_we, chacha_a, chacha_wd, chacha_rd);
+
+addr_decode addr_decode(
+    DataAdr   ,
+    WriteData ,
+    MemWrite  ,    
+    dmem_a    ,
+    dmem_wd   ,
+    dmem_we   ,    
+    chacha_a  ,
+    chacha_wd ,
+    chacha_we ,    
+    dmem_rd   ,    
+    chacha_rd ,    
+    ReadData   
+);
+
+assign debug_pc = PC;
+
+endmodule
+
+module addr_decode(
+    input  logic [31:0] a, wd,
+    input  logic        we,
+
+    // from CPU → to memory / chacha
+    output logic [31:0] dmem_a, dmem_wd,
+    output logic        dmem_we,
+
+    output logic [31:0] chacha_a, chacha_wd,
+    output logic        chacha_we,
+
+    // read data from slaves
+    input  logic [31:0] dmem_rd,
+    input  logic [31:0] chacha_rd,
+
+    // back to CPU
+    output logic [31:0] rd
+);
+
+localparam BASE = 32'h1000;
+
+logic is_chacha;
+
+assign is_chacha = (a >= BASE);
+
+always_comb begin
+    // -----------------------------
+    // DEFAULTS (CRITICAL)
+    // -----------------------------
+    dmem_a     = 32'b0;
+    dmem_wd    = 32'b0;
+    dmem_we    = 1'b0;
+
+    chacha_a   = 32'b0;
+    chacha_wd  = 32'b0;
+    chacha_we  = 1'b0;
+
+    rd         = 32'b0;
+
+    // -----------------------------
+    // ADDRESS DECODE
+    // -----------------------------
+    if (!is_chacha) begin
+        // DMEM PATH
+        dmem_a  = a;
+        dmem_wd = wd;
+        dmem_we = we;
+
+        rd = dmem_rd;
+    end else begin
+        // CHACHA PATH
+        chacha_a  = a - BASE;   // LOCAL ADDRESSING (IMPORTANT)
+        chacha_wd = wd;
+        chacha_we = we;
+
+        rd = chacha_rd;
+    end
+end
+
+endmodule
+module mux2 #(parameter WIDTH = 8)(   
+    input logic [WIDTH-1:0] d0, d1,
+    input logic s,
+    output logic [WIDTH-1:0] y
+);
+
+assign y = s ? d1 : d0;
+
+endmodule
+module mux3 #(parameter WIDTH = 8)(
+    input logic [WIDTH-1:0] d0, d1, d2,
+    input logic [1:0] s,
+    output logic [WIDTH-1:0] y
+);
+
+assign y = s[1] ? d2 : (s[0] ? d1 : d0);
+
+endmodule
+module adder(
+    input [31:0] a, b,
+    output [31:0] y
+);
+
+assign y = a + b;
+
+endmodule
+module extend(
+    input logic [31:7] instr,
+    input logic [1:0] immsrc,
+    output logic [31:0] immext
+);
+
+always_comb
+    case(immsrc)
+    // I−type
+    2'b00: immext = {{20{instr[31]}}, instr[31:20]};
+    // S−type (stores)
+    2'b01: immext = {{20{instr[31]}}, instr[31:25],
+    instr[11:7]};
+    // B−type (branches)
+    2'b10: immext = {{20{instr[31]}}, instr[7],
+    instr[30:25], instr[11:8], 1'b0};
+    // J−type (jal)
+    2'b11: immext = {{12{instr[31]}}, instr[19:12],
+    instr[20], instr[30:21], 1'b0};
+    default: immext = 32'bx; // undefined
+endcase
+
+endmodule
+module flopenr #(parameter WIDTH = 8)(
+    input logic clk, reset, en,
+    input logic [WIDTH-1:0] d,
+    output logic [WIDTH-1:0] q
+);
+
+always_ff @(posedge clk, posedge reset) begin
+    if (reset) q <= 0;
+    else if (en) q <= d;
+end
+
+endmodule
+module flopr #(parameter WIDTH = 8) (
+    input  logic clk, reset,
+    input  logic [WIDTH-1:0] d,
+    output logic [WIDTH-1:0] q
+);
+
+always_ff @(posedge clk, posedge reset) begin
+    if (reset) q <= 0;
+    else q <= d;
+end
+
+endmodule
+`timescale 1ns / 1ps
+
+module chacha20_top #(
+    parameter BLOCK_WIDTH = 512,
+    parameter WORD_WIDTH  = 32 ,
+    parameter WORD_LENGTH = 16 ,
+    parameter NONCE_WIDTH = 96 ,
+    parameter ADDR_WIDTH  = 9 
+) (
+    input  wire                  clock       , // global clock
+    input  wire                  reset_n     , // global reset_n
+
+    input  wire                  value_valid , // handshake valid received
+    input  wire [WORD_WIDTH-1:0] value       , // input - value (512 bits)
+    output wire                  value_ready , // handshake ready sent
+
+    input  wire                  nonce_valid , // handshake valid received             
+    input  wire [WORD_WIDTH-1:0] nonce       , // input - nonce (96 bits)       
+    output wire                  nonce_ready , // handshake ready sent
+
+    output wire                  code_valid  , // handshake valid received
+    output wire [WORD_WIDTH-1:0] code        , // output - value (512 bits)
+    input  wire                  code_ready    // handshake ready sent
+) ;
+
+//-----------------------------------------------------------------------------------------------
+//   Sub Module Initialisation                                                                     
+//-----------------------------------------------------------------------------------------------
+
+core core_entity (
+    .clock       (clock      ) ,                    
+    .reset_n     (reset_n    ) ,                          
+    .value_valid (value_valid) ,                                  
+    .value       (value      ) ,                    
+    .value_ready (value_ready) ,                                  
+    .nonce_valid (nonce_valid) ,                                  
+    .nonce       (nonce      ) ,                    
+    .nonce_ready (nonce_ready) ,                                  
+    .code_valid  (code_valid ) ,                             
+    .code        (code       ) ,                   
+    .code_ready  (code_ready )                              
+);
+
+endmodule
+`timescale 1ns / 1ps
+//////////////////////////////////////////////////////////////////////////////////
+// Company: 
+// Engineer: 
+// 
+// Create Date: 21.09.2025 15:13:12
+// Design Name: 
+// Module Name: main
+// Project Name: 
+// Target Devices: 
+// Tool Versions: 
+// Description: 
+// 
+// Dependencies: 
+// 
+// Revision:
+// Revision 0.01 - File Created
+// Additional Comments:
+// 
+//////////////////////////////////////////////////////////////////////////////////
+
+
+module core #( 
+    parameter BLOCK_WIDTH = 512,
+    parameter WORD_WIDTH  = 32 ,
+    parameter WORD_LENGTH = 16 ,
+    parameter NONCE_WIDTH = 96 ,
+    parameter ADDR_WIDTH  = 9 
+) (
+    input  wire                  clock       ,                   //global clock
+    input  wire                  reset_n     ,                   //global reset_n
+
+    input  wire                  value_valid ,                   // tells ready to send next input
+    input  wire [WORD_WIDTH-1:0] value       ,                   // input - value (512 bits)
+    output wire                  value_ready ,                   // tells ready to receive next input
+
+    input  wire                  nonce_valid ,
+    input  wire [WORD_WIDTH-1:0] nonce       ,
+    output wire                  nonce_ready ,
+
+    output wire                  code_valid  ,                   // tells ready to send next input
+    output wire [WORD_WIDTH-1:0] code        ,                   // input - value (512 bits)
+    input  wire                  code_ready                      // tells ready to receive next input
+) ;
+
+//-----------------------------------------------------------------------------------------------
+//   SIGNAL, MEMORY & FSM STATES
+//-----------------------------------------------------------------------------------------------
+
+typedef enum logic [1:0] {
+    IDLE    ,
+    KEY_OPR ,
+    VAL_OPR ,
+    SEND    
+} state ;
+
+state current_state, next_state ;
+
+// ------MEMORY-------
+reg  [BLOCK_WIDTH-1:0] valueReg  ;
+reg  [BLOCK_WIDTH-1:0] keySetReg ;
+
+// ------SIGNAL-------
+reg valueReady         = 0 ; // fsm state - idle
+reg keySetReady        = 0 ;
+reg valueTaken         = 0 ;
+reg keyTaken           = 0 ;
+int inValueCount       = 0 ;
+int inkeySetCount      = 0 ;
+
+reg keyEncryptionValid = 0 ;  // fsm state - key_opr
+reg keyEncryptionSent  = 0 ;
+int encryptCountIn     = 0 ;
+int encryptCountOut    = 0 ;
+reg keyEncrypted       = 0 ;
+
+reg valueEncrypted     = 0 ; // fsm state - val_opr
+int xorCount           = 0 ;
+
+reg codeValid          = 0 ; // fsm state - send
+reg codeSent           = 0 ;
+int outValueCount      = 0 ; 
+
+//-----------------------------------------------------------------------------------------------
+//   SUB MODULE & WIRE DRIVE
+//-----------------------------------------------------------------------------------------------
+
+wire                  keySetValid ;
+wire [WORD_WIDTH-1:0] keySet  ;
+
+key_manager key_manager_entity(
+    .clock                (clock             ) ,       
+    .reset_n              (reset_n           ) ,       
+
+    .key_set_valid        (keySetValid       ) ,       
+    .key_set              (keySet            ) ,       
+    .key_set_ready        (keySetReady       ) ,        
+
+    .nonce_valid          (nonce_valid       ) ,
+    .nonce                (nonce             ) ,
+    .nonce_ready          (nonce_ready       )       
+);
+
+wire                  encryptedKeyValid ;
+wire [WORD_WIDTH-1:0] encryptedKeySet   ;
+
+quarter_round quarter_round_entity(
+    .clock                (clock             ) , 
+    .reset_n              (reset_n           ) ,     
+
+    .key_encryption_valid (keyEncryptionValid) ,                            
+    .key_set              (keySetReg[31:0]   ) ,     
+    
+    .encrypted_key_valid  (encryptedKeyValid ) ,                               
+    .key                  (encryptedKeySet   )
+);
+
+//-----------------------------------------------------------------------------------------------
+//   MODULE LOGIC
+//-----------------------------------------------------------------------------------------------
+
+always_ff @( posedge clock or negedge reset_n ) begin   // FSM STATE UPDATER
+    if (!reset_n) begin
+        current_state <= IDLE ;
+    end else begin
+        current_state <= next_state ;
+    end 
+end
+
+always_comb begin                                       // NEXT STATE LOGIC
+    next_state = current_state ;
+    case (current_state)
+        IDLE : begin
+            if (valueTaken && keyTaken) begin
+                next_state = KEY_OPR ;
+            end
+        end
+        KEY_OPR : begin
+            if (keyEncrypted) begin
+                next_state = VAL_OPR ;
+            end
+        end 
+        VAL_OPR : begin
+            if (valueEncrypted) begin
+                next_state = SEND ;
+            end
+        end 
+        SEND : begin
+            if (codeSent) begin
+                next_state = IDLE ;
+            end
+        end 
+        default: next_state = IDLE ; 
+    endcase
+end
+
+always_ff @(posedge clock or negedge reset_n ) begin   // OUTPUT LOGIC
+    if (!reset_n) begin
+        valueReady         <= 0 ; // fsm state - idle
+        keySetReady        <= 0 ;
+        valueTaken         <= 0 ;
+        keyTaken           <= 0 ;
+        inValueCount       <= 0 ;
+        inkeySetCount      <= 0 ;
+
+        keyEncryptionValid <= 0 ; // fsm state - key_opr
+        keyEncryptionSent  <= 0 ;
+        keyEncrypted       <= 0 ;
+        encryptCountIn     <= 0 ;
+        encryptCountOut    <= 0 ;
+
+        valueEncrypted     <= 0 ; // fsm state - val_opr
+        xorCount           <= 0 ;
+
+        codeValid          <= 0 ; // fsm state - send
+        codeSent           <= 0 ;
+        outValueCount      <= 0 ;
+    end else begin
+        case (current_state)
+            IDLE : begin
+                codeValid     <= 0 ; // reset previous state values
+                codeSent      <= 0 ;
+                outValueCount <= 0 ;
+                
+                valueReady  <= valueTaken ? 0 : 1 ;
+                keySetReady <= keyTaken   ? 0 : 1 ;
+                if (!valueTaken && value_valid) begin 
+                    valueReg   <= {value, valueReg[511:32]}  ;
+                    inValueCount <= inValueCount + 1         ;
+                    valueTaken <= (inValueCount<=14) ? 0 : 1 ;
+                end
+                if (!keyTaken && keySetValid) begin
+                    keySetReg <= {keySet, keySetReg[511:32]} ;
+                    inkeySetCount <= inkeySetCount + 1       ;
+                    keyTaken  <= (inkeySetCount<=14) ? 0 : 1 ;
+                end
+            end KEY_OPR : begin
+                valueReady    <= 0 ; // reset previous state values
+                keySetReady   <= 0 ;
+                valueTaken    <= 0 ;
+                keyTaken      <= 0 ;
+                inValueCount  <= 0 ;
+                inkeySetCount <= 0 ;
+                
+                keyEncryptionValid <= keyEncryptionSent ? 0 : 1 ;           //Key transmit start
+                if (!keyEncryptionSent && keyEncryptionValid) begin         //
+                    keySetReg <= {keySetReg[31:0], keySetReg[511:32]}   ;   //
+                    encryptCountIn <= encryptCountIn + 1                ;   //
+                    keyEncryptionSent <= (encryptCountIn <= 14) ? 0 : 1 ;   //
+                end                                                         //end
+                
+                if (keyEncryptionSent && encryptedKeyValid) begin           //Key receive start
+                    keySetReg <= {encryptedKeySet, keySetReg[511:32]} ;     //
+                    encryptCountOut <= encryptCountOut + 1            ;     //
+                    keyEncrypted <= (encryptCountOut <= 14) ? 0 : 1   ;     //
+                end                                                         //end
+            end VAL_OPR : begin
+                keyEncryptionValid <= 0 ; // reset previous state values
+                keyEncryptionSent  <= 0 ;
+                keyEncrypted       <= 0 ;
+                encryptCountIn     <= 0 ;
+                encryptCountOut    <= 0 ;
+
+                if (!valueEncrypted) begin
+                    valueReg <= {valueReg[31:0] ^ keySetReg[31:0], valueReg};
+                    xorCount <= xorCount + 1 ;
+                    valueEncrypted <= (xorCount <= 14) ? 0 : 1   ;
+                end
+            end SEND : begin
+                valueEncrypted <= 0 ; // reset previous state values
+                xorCount       <= 0 ;
+
+                codeValid <= 1 ;
+                if (codeValid && code_ready) begin
+                    valueReg <= {valueReg[31:0], valueReg[511:32]} ;
+                    outValueCount <= outValueCount + 1             ;
+                    codeSent <= (outValueCount <= 14) ? 0 : 1      ;
+                end   
+            end
+        endcase
+    end
+end
+
+//-----------------------------------------------------------------------------------------------
+//   OUTPUT ASSIGNMENTS
+//-----------------------------------------------------------------------------------------------
+
+assign value_ready = valueReady     ;
+assign code_valid  = codeValid      ;
+assign code        = valueReg[31:0] ;
+
+endmodule
+`timescale 1ns / 1ps
+
+module key_manager #(
+    parameter BLOCK_WIDTH = 512  ,  // global
+    parameter WORD_WIDTH  = 32   ,
+    parameter WORD_LENGTH = 16   ,
+    parameter NONCE_WIDTH = 96   ,
+    parameter ADDR_WIDTH  = 9    ,
+
+    parameter CONST_COUNT = 4    ,  // internal
+    parameter KEYS_COUNT  = 8000 
+) (
+    input  wire                  clock         ,       
+    input  wire                  reset_n       ,       
+            
+    input  wire                  nonce_valid   , // Core -> Engine -> KeyManager
+    input  wire [WORD_WIDTH-1:0] nonce         , // Take in nonce 
+    output wire                  nonce_ready   ,
+
+    output wire                  key_set_valid , // KeyManager -> Engine   
+    output wire [WORD_WIDTH-1:0] key_set       , // Send Key
+    input  wire                  key_set_ready                     
+) ;
+
+//-----------------------------------------------------------------------------------------------
+//   CONSTANTS & INITIALS
+//-----------------------------------------------------------------------------------------------
+
+reg [WORD_WIDTH-1:0] constants [CONST_COUNT-1:0] ;      // Stores Constants
+reg [WORD_WIDTH-1:0] keys      [KEYS_COUNT-1:0]  ;      // Stores Keys
+
+initial begin
+    $readmemh("C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/4.0 - ChaCha20 Hardware Accelerator RISC-V/data/constants.txt",constants) ;
+    $readmemh("C:/Users/Yusuf/OneDrive/Documents/Production/VLSI/Projects/4.0 - ChaCha20 Hardware Accelerator RISC-V/data/keys.txt"     ,keys     ) ;
+end
+
+//-----------------------------------------------------------------------------------------------
+//   SIGNAL, MEMORY & FSM STATES
+//-----------------------------------------------------------------------------------------------
+
+typedef enum logic [1:0]{  
+    NONCE   ,
+    KEY     ,
+    COUNTER ,
+    SEND    
+} state ;
+state next_state, current_state ;
+
+// ------MEMORY------
+reg [WORD_WIDTH-1:0] keySetReg [WORD_LENGTH-1:0] ;
+reg [WORD_WIDTH-1:0] keyWordReg ;
+
+// ------SIGNAL------
+reg loadConst    = 1 ;  // preset constant 
+int constCount   = 0 ;
+
+reg keyTaken     = 0 ;  // fsm state - key
+int keyCount     = 0 ;
+
+reg counterTaken = 0 ;  // fsm state - counter
+int counterVal   = 0 ;
+
+reg nonceReady   = 0 ;  // fsm state - nonce
+reg nonceTaken   = 0 ;
+int nonceCount   = 0 ;
+
+reg keySetValid  = 0 ;  // fsm state - send
+reg keySetSent   = 0 ;
+int keySetCount  = 0 ; 
+
+
+//-----------------------------------------------------------------------------------------------
+//   MODULE LOGIC
+//-----------------------------------------------------------------------------------------------
+
+always_ff @( posedge clock or negedge reset_n ) begin   // FSM STATE UPDATER
+    if (!reset_n) begin
+        current_state <= KEY ;
+    end else begin
+        current_state <= next_state ;
+    end 
+end
+
+always_comb begin                                       // NEXT STATE LOGIC
+    next_state = current_state ;
+    case (current_state)
+        KEY : begin
+            if (nonce_valid && !nonceTaken) begin
+                next_state = NONCE ;
+            end else if (keyTaken) begin
+                next_state = COUNTER ;
+            end
+        end 
+        COUNTER : begin
+            if (keyTaken && counterTaken && nonceTaken) begin
+                next_state = SEND ;
+            end else if (nonce_valid && !nonceTaken) begin
+                next_state = NONCE ;
+            end else if (counterTaken) begin
+                next_state = NONCE ;
+            end
+        end 
+        NONCE : begin
+            if (nonceTaken) begin
+                next_state = KEY ;
+            end
+        end
+        SEND : begin
+            if (keySetSent) begin
+                next_state = KEY ;
+            end
+        end 
+        default: next_state = KEY ; 
+    endcase
+end
+
+always_ff @(posedge clock or negedge reset_n) begin     // NEXT STATE LOGIC
+    if (!reset_n) begin
+        loadConst    <= 1 ; // loading constants into key
+        constCount   <= 0 ;
+
+        keyCount     <= 0 ; // fsm state - key
+        keyTaken     <= 0 ;
+
+        counterVal   <= 0 ; // fsm state - counter
+        counterTaken <= 0 ;
+
+        nonceReady   <= 0 ; // fsm state - nonce
+        nonceCount   <= 0 ;
+        nonceTaken   <= 0 ;
+
+        keySetValid  <= 0 ; // fsm state - send
+        keySetCount  <= 0 ;
+        keySetSent   <= 0 ;
+
+    end else if (loadConst) begin
+        keySetReg [15-constCount] <= constants[constCount] ;
+        constCount <= (constCount<=3) ? constCount + 1 : 0 ;
+        loadConst  <= (constCount<=3) ? 1 : 0              ;
+    
+    end else begin
+        case (current_state)
+            KEY : begin
+                keySetValid <= 0 ; // reset previous state values
+                keySetCount <= 0 ;
+                keySetSent  <= 0 ;
+                if (!keyTaken) begin                    
+                    keySetReg[11-keyCount] <= keys[$urandom % KEYS_COUNT] ;
+                    keyCount <= (keyCount <= 6) ? keyCount + 1 : 0        ;
+                    keyTaken <= (keyCount <= 6) ? 0 : 1                   ;
+                end
+
+            end COUNTER : begin
+                if (!counterTaken) begin
+                    keySetReg[3] <= counterVal                                      ;
+                    counterVal <= (counterVal == 32'hffffffff) ? 0 : counterVal + 1 ;
+                    counterTaken <= 1                                               ;
+                end
+
+            end NONCE : begin
+                if (!nonceTaken) begin
+                    nonceReady <= (nonceCount <= 1) ? 1 : 0 ;
+                    if (nonceReady && nonce_valid) begin 
+                        keySetReg[2-nonceCount] <= nonce                     ;
+                        nonceCount <= (nonceCount <= 1) ? nonceCount + 1 : 0 ;
+                        nonceTaken <= (nonceCount <= 1) ? 0 : 1              ;
+                    end
+                end
+
+            end SEND : begin
+                keyTaken     <= 0 ; // reset previous state values ;
+                keyCount     <= 0 ;
+                counterTaken <= 0 ;
+                counterVal   <= 0 ;
+                nonceReady   <= 0 ;
+                nonceTaken   <= 0 ;
+                nonceCount   <= 0 ;
+
+                keySetValid <= (keySetCount <= 14) ? 1 : 0 ;
+                keyWordReg  <= keySetReg[0]                ;
+                keySetCount <= 1                           ;
+                if (keySetValid && key_set_ready) begin
+                    keyWordReg <= keySetReg[keySetCount]                     ;
+                    keySetCount <= (keySetCount <= 14) ? keySetCount + 1 : 0 ;
+                    keySetSent <= (keySetCount <= 14) ? 0 : 1                ;
+                end
+            end
+        endcase
+    end
+end
+
+//-----------------------------------------------------------------------------------------------
+//   OUTPUT ASSIGNMENTS
+//-----------------------------------------------------------------------------------------------
+
+assign key_set_valid = keySetValid ;
+assign key_set = keyWordReg        ;
+assign nonce_ready = nonceReady    ;
+
+endmodule
+
+`timescale 1ns / 1ps
+
+module quarter_round #(
+    parameter BLOCK_WIDTH = 512,
+    parameter WORD_WIDTH  = 32 ,
+    parameter WORD_LENGTH = 16 ,
+    parameter NONCE_WIDTH = 96 ,
+    parameter ADDR_WIDTH  = 9 
+) (
+    input  wire                  clock                     ,
+    input  wire                  reset_n                   ,
+
+    input  wire                  key_encryption_valid      ,        // Engine -> Quarter Round
+    input  wire [WORD_WIDTH-1:0] key_set                   ,        // take in key set
+
+    output wire                  encrypted_key_valid       ,        // Quarter Round -> Engine
+    output wire [WORD_WIDTH-1:0] key                                // send key set
+);
+
+//-----------------------------------------------------------------------------------------------
+//   SIGNAL, MEMORY & FSM STATES
+//-----------------------------------------------------------------------------------------------
+
+typedef enum logic [3:0] {
+    IDLE    ,  
+    S_CALC1 ,  
+    S_CALC2 ,  
+    S_CALC3 ,  
+    S_CALC4 ,  
+    S_CALC5 ,  
+    S_CALC6 ,
+    CONTROL ,  
+    SEND
+} state_t;
+state_t current_state, next_state;
+
+// ------MEMORY------
+reg [WORD_WIDTH-1:0] keySet [WORD_LENGTH-1:0] ;
+reg [WORD_WIDTH-1:0] keyWord                  ;
+
+// ------SIGNAL------
+
+reg keyTaken          = 0 ; // fsm state - idle
+int inkeySetCount     = 0 ;
+
+int arrIndex          = 0 ; // fsm state - calc
+int round             = 0 ;
+
+reg encryptedKeyValid = 0 ; // fsm state - send 
+reg keySent           = 0 ; 
+int outkeySetCount    = 0 ;
+
+int i1 [8] = '{0 , 1 , 2 , 3 , 0 , 1 , 2 , 3 } ;
+int i2 [8] = '{4 , 5 , 6 , 7 , 5 , 6 , 7 , 4 } ;
+int i3 [8] = '{8 , 9 , 10, 11, 10, 11, 8 , 9 } ;
+int i4 [8] = '{12, 13, 14, 15, 15, 12, 13, 14} ;
+
+//-----------------------------------------------------------------------------------------------
+//   MODULE LOGIC
+//-----------------------------------------------------------------------------------------------
+
+always_ff @( posedge clock or negedge reset_n ) begin     // FSM STATE UPDATER
+    if (!reset_n) begin
+        current_state <= IDLE;
+    end else begin
+        current_state <= next_state;
+    end
+end
+
+always_comb begin                                         // NEXT STATE LOGIC
+    next_state = current_state;
+
+    case (current_state)
+        IDLE: begin
+            if (keyTaken) begin
+                next_state = S_CALC1;
+            end
+        end
+        S_CALC1: begin
+            next_state = S_CALC2;
+        end
+        S_CALC2: begin
+            next_state = S_CALC3;
+        end
+        S_CALC3: begin
+            next_state = S_CALC4;
+        end
+        S_CALC4: begin
+            next_state = S_CALC5;
+        end
+        S_CALC5: begin
+            next_state = S_CALC6;
+        end
+        S_CALC6: begin
+            next_state = (arrIndex == 7) ? CONTROL : S_CALC1 ;
+        end
+        CONTROL: begin
+            next_state = (round == 10) ? SEND : S_CALC1 ;
+        end
+        SEND: begin
+            if (keySent) begin
+                next_state = IDLE;
+            end
+        end
+        default : next_state = IDLE ;
+    endcase
+end
+
+always_ff @( posedge clock or negedge reset_n ) begin    // NEXT STATE LOGIC
+    if (!reset_n) begin
+        inkeySetCount     <= 0 ; // fsm state - idle
+        keyTaken          <= 0 ;
+
+        arrIndex          <= 0 ; // fsm state - calc
+        round             <= 0 ; // fsm state - control
+
+        encryptedKeyValid <= 0 ; // fsm state - send
+        outkeySetCount    <= 0 ;
+        keySent           <= 0 ;
+        
+    end
+    else begin
+        case (current_state)
+            IDLE : begin
+                encryptedKeyValid <= 0 ; // reset previous state values
+                outkeySetCount    <= 0 ;
+                keySent           <= 0 ;
+            
+                if (key_encryption_valid) begin
+                    keySet[inkeySetCount] <= key_set                               ;
+                    inkeySetCount <= (inkeySetCount <= 14) ? inkeySetCount + 1 : 0 ;
+                    keyTaken <= (inkeySetCount <= 14) ? 0 : 1                      ;
+                end
+            end
+            S_CALC1 : begin
+                keySet[i1[arrIndex]] <= keySet[i1[arrIndex]] + keySet[i2[arrIndex]];
+                keySet[i3[arrIndex]] <= keySet[i3[arrIndex]] + keySet[i4[arrIndex]];
+            end 
+            S_CALC2 : begin
+                keySet[i4[arrIndex]] <= keySet[i4[arrIndex]] ^ keySet[i1[arrIndex]];
+                keySet[i2[arrIndex]] <= keySet[i2[arrIndex]] ^ keySet[i3[arrIndex]];                
+            end 
+            S_CALC3 : begin
+                keySet[i4[arrIndex]] <= keySet[i4[arrIndex]] <<< 16;
+                keySet[i2[arrIndex]] <= keySet[i2[arrIndex]] <<< 12;
+            end 
+            S_CALC4 : begin
+                keySet[i1[arrIndex]] <= keySet[i1[arrIndex]] + keySet[i2[arrIndex]];
+                keySet[i3[arrIndex]] <= keySet[i3[arrIndex]] + keySet[i4[arrIndex]];
+            end 
+            S_CALC5 : begin
+                keySet[i4[arrIndex]] <= keySet[i4[arrIndex]] ^ keySet[i1[arrIndex]];
+                keySet[i2[arrIndex]] <= keySet[i2[arrIndex]] ^ keySet[i3[arrIndex]];
+            end 
+            S_CALC6 : begin
+                keySet[i4[arrIndex]] <= keySet[i4[arrIndex]] <<< 8;
+                keySet[i2[arrIndex]] <= keySet[i2[arrIndex]] <<< 7;
+                arrIndex <= arrIndex + 1 ;
+            end
+            CONTROL : begin
+                arrIndex <= 0      ;
+                round <= round + 1 ;
+            end
+            SEND : begin
+                inkeySetCount <= 0 ; // reset previous state values
+                keyTaken      <= 0 ;
+                arrIndex      <= 0 ;
+                round         <= 0 ;
+
+                encryptedKeyValid <= (outkeySetCount <= 14) ? 1 : 0 ;
+                keyWord <= keySet[0]   ;
+                outkeySetCount <= 1    ;
+                if (encryptedKeyValid) begin
+                    keyWord <= keySet[outkeySetCount] ;
+                    outkeySetCount <= (outkeySetCount <= 14) ? outkeySetCount + 1 : 0 ;
+                    keySent <= (outkeySetCount <= 14) ? 0 : 1                      ;
+                end
+            end
+        endcase
+    end
+end
+
+//-----------------------------------------------------------------------------------------------
+//   OUTPUT ASSIGNMENTS
+//-----------------------------------------------------------------------------------------------
+
+ assign encrypted_key_valid = encryptedKeyValid ;
+ assign key = keyWord ;
+
+endmodule
+module sc_riscv_if(
+    input logic clk, reset, we,
+    input logic [31:0] a, wd,
+    output logic [31:0] rd
+);
+
+//-----------------------------------------------------------------------------------------------
+//   SIGNAL, MEMORY & FSM STATES
+//-----------------------------------------------------------------------------------------------
+
+localparam BASE_ADDRESS   = 32'h1000 ; // 19 words
+localparam START_ADDRESS  = 32'h104C ; //  1 word
+localparam STATUS_ADDRESS = 32'h1050 ; //  1 word
+localparam OUTPUT_ADDRESS = 32'h1054 ; // 16 words
+
+typedef enum logic [1:0] {  
+    IDLE ,
+    INPUT ,
+    FLAG 
+} state;
+state current_state, next_state ;
+
+logic [31:0] input_val  [18:0] ;
+logic [31:0] output_val [15:0] ;
+logic [31:0] index             ;
+
+logic        status_flag = 0   ;
+logic        busy        = 0   ;
+
+logic        valueValid = 0 ;
+logic [31:0] value      = 0 ;
+logic        nonceValid = 0 ;
+logic [31:0] nonce      = 0 ;
+logic        codeReady  = 0 ;
+
+logic valueSent = 0 ;
+logic nonceSent = 0 ;
+
+integer valueCount = 0  ;
+integer nonceCount = 0  ;
+const integer nonceBuf   = 16 ;
+
+integer codeCount = 0 ;
+logic   codeTaken = 0 ;
+//-----------------------------------------------------------------------------------------------
+//   SUB MODULE & WIRE DRIVE
+//-----------------------------------------------------------------------------------------------
+logic        valueReady ;
+logic        nonceReady ;
+logic        codeValid  ;
+logic [31:0] codeWire   ;
+
+chacha20_top entity (
+    .clock       (clk        ) ,
+    .reset_n     (reset_n    ) ,
+    .value_valid (valueValid ) ,
+    .value       (value      ) ,
+    .value_ready (valueReady ) ,
+    .nonce_valid (nonceValid ) ,
+    .nonce       (nonce      ) ,
+    .nonce_ready (nonceReady ) ,
+    .code_valid  (codeValid  ) ,
+    .code        (codeWire   ) ,
+    .code_ready  (codeReady  )  
+);
+
+//-----------------------------------------------------------------------------------------------
+//   MODULE LOGIC
+//-----------------------------------------------------------------------------------------------
+
+assign reset_n = !reset                                  ;
+assign index = (a - BASE_ADDRESS) >> 2                     ;
+assign start_pulse = we && (a == START_ADDRESS) && wd[0] ;
+
+always_ff @( posedge clk or negedge reset_n ) begin     // FSM STATE UPDATER
+    if (!reset_n) begin
+        current_state <= IDLE ;
+    end else begin
+        current_state <= next_state ;
+    end 
+end
+
+always_comb begin                                       // NEXT STATE LOGIC
+    next_state = current_state ;
+    case (current_state)
+        IDLE : begin
+            if (start_pulse) begin
+                next_state = INPUT ;
+            end
+        end
+        INPUT : begin
+            if (codeTaken) begin
+                next_state = FLAG ;
+            end
+        end 
+        FLAG : begin
+            if (!busy) begin
+                next_state = IDLE ;
+            end
+        end 
+        default: next_state = IDLE ; 
+    endcase
+end
+
+always_ff @( posedge clk or negedge reset_n ) begin   // OUTPUT LOGIC
+    if (!reset_n) begin  
+        busy        <= 0 ;
+        status_flag <= 0 ;
+
+        valueValid <= 0 ;         
+        valueSent  <= 0 ;
+        valueCount <= 0 ;
+        
+        nonceValid <= 0 ;         
+        nonceCount <= 0 ;
+        nonceSent  <= 0 ;
+        
+        codeReady  <= 0 ;  
+        codeCount  <= 0 ;
+        codeTaken  <= 0 ;     
+    end
+    else begin
+
+        case (current_state)
+            IDLE : begin
+                if (we) begin
+                    status_flag <= 0 ;
+                    busy        <= 1 ;
+                    if (a < START_ADDRESS) begin 
+                        input_val[index] <= wd ;
+                    end
+                end
+            end
+            INPUT : begin
+                valueValid <= (valueSent) ? 0 : 1         ;         //preset
+                nonceValid <= (nonceSent) ? 0 : 1         ;         //   
+                value <= input_val[valueCount]            ;         //   
+                nonce <= input_val[nonceCount + nonceBuf] ;         //end   
+                
+                if (valueReady && !valueSent) begin                 //req start   
+                    value <= input_val[valueCount]            ;     //   
+                    valueCount <= valueCount + 1              ;     //   
+                    valueSent <= (valueCount <= 14) ? 0 : 1   ;     //   
+                end                                                 //   
+                if (nonceReady && !nonceSent) begin                 //   
+                    nonce <= input_val[nonceCount + nonceBuf] ;     //   
+                    nonceCount <= nonceCount + 1              ;     //   
+                    nonceSent <= (nonceCount <= 1) ? 0 : 1    ;     //   
+                end                                                 //end
+                
+                codeReady <= (valueSent && nonceSent) ? 1 : 0 ;     //resp start
+                output_val[codeCount] <= codeWire             ;     //   
+                if (codeReady && codeValid) begin                   //   
+                    output_val[codeCount] <= codeWire      ;        //   
+                    codeCount <= codeCount + 1             ;        //   
+                    codeTaken <= (codeCount <= 14) ? 0 : 1 ;        //end
+                end
+            end 
+            FLAG : begin
+                valueValid <= 0 ;
+                nonceValid <= 0 ;
+                codeReady  <= 0 ;
+                valueSent  <= 0 ;
+                valueCount <= 0 ;
+                nonceSent  <= 0 ;
+                nonceCount <= 0 ;
+                codeTaken  <= 0 ;
+                codeCount  <= 0 ;
+                
+                status_flag <= 1 ;
+                busy        <= 0 ;
+            end  
+        endcase 
+    end
+end
+
+always_comb begin
+    if (a < START_ADDRESS) 
+        rd = input_val[index];
+
+    else if (a == STATUS_ADDRESS) 
+        rd = {31'b0, status_flag};
+
+    else 
+        rd = output_val[((a - OUTPUT_ADDRESS)>>2)];
+end
+
+endmodule
+module aludec(
+    input logic opb5,
+    input logic [2:0] funct3,
+    input logic funct7b5,
+    input logic [1:0] ALUOp,
+    output logic [2:0] ALUControl
+);
+
+logic RtypeSub;
+assign RtypeSub = funct7b5 & opb5; // TRUE for R–type subtract
+
+always_comb begin
+case(ALUOp)
+    2'b00: ALUControl = 3'b000; // addition
+    2'b01: ALUControl = 3'b001; // subtraction
+    default: case(funct3) // R–type or I–type ALU
+                 3'b000: if (RtypeSub)
+                            ALUControl = 3'b001; // sub
+                         else
+                            ALUControl = 3'b000; // add, addi
+                 3'b010: ALUControl = 3'b101; // slt, slti
+                 3'b110: ALUControl = 3'b011; // or, ori
+                 3'b111: ALUControl = 3'b010; // and, andi
+                 default: ALUControl = 3'bxxx; // ???
+             endcase
+endcase
+end
+
+endmodule
+module alu (
+    input  logic [31:0] SrcA,
+    input  logic [31:0] SrcB,
+    input  logic [2:0]  ALUControl,
+    output logic [31:0] ALUResult,
+    output logic        Zero
+);
+
+logic [31:0] result;
+
+always_comb begin
+    case (ALUControl)
+        3'b000: result = SrcA + SrcB;                                     // ADD
+        3'b001: result = SrcA - SrcB;                                     // SUB
+        3'b010: result = SrcA & SrcB;                                     // AND
+        3'b011: result = SrcA | SrcB;                                     // OR
+        3'b101: result = ($signed(SrcA) < $signed(SrcB)) ? 32'd1 : 32'd0; // SLT
+        default: result = 32'b0;
+    endcase
+end
+
+assign ALUResult = result;
+assign Zero      = (result == 32'b0);
+
+endmodule
+module controller(
+    input  logic [6:0] op,
+    input  logic [2:0] funct3,
+    input  logic       funct7b5,
+    input  logic       Zero,
+    output logic [1:0] ResultSrc,
+    output logic       MemWrite,
+    output logic       PCSrc,
+    output logic       ALUSrc,
+    output logic       RegWrite,
+    output logic       Jump,
+    output logic [1:0] ImmSrc,
+    output logic [2:0] ALUControl      
+);
+
+logic [1:0] ALUOp;
+logic Branch;
+
+maindec md(op, ResultSrc, MemWrite, Branch,
+ALUSrc, RegWrite, Jump, ImmSrc, ALUOp);
+
+aludec ad(op[5], funct3, funct7b5, ALUOp, ALUControl);
+
+assign PCSrc = Branch & Zero | Jump;
+
+endmodule
+
+module dmem(
+    input logic clk, we,
+    input logic [31:0] a, wd,
+    output logic [31:0] rd
+);
+
+logic [31:0] RAM[63:0];
+
+assign rd = RAM[a[31:2]]; // word aligned
+
+always_ff @(posedge clk) begin
+    if (we) RAM[a[31:2]] <= wd;
+end
+
+endmodule
+
+module datapath(
+    input  logic        clk, reset,
+    input  logic [01:0] ResultSrc,
+    input  logic        PCSrc, ALUSrc,
+    input  logic        RegWrite,
+    input  logic [01:0] ImmSrc,
+    input  logic [02:0] ALUControl,
+    output logic        Zero,
+    output logic [31:0] PC,
+    input  logic [31:0] Instr,
+    output logic [31:0] ALUResult,
+    output logic [31:0] WriteData,
+    input  logic [31:0] ReadData
+);
+
+logic [31:0] PCNext, PCPlus4, PCTarget;
+logic [31:0] ImmExt;
+logic [31:0] SrcA, SrcB;
+logic [31:0] Result;
+
+// next PC logic
+flopr #(32) pcreg(clk, reset, PCNext, PC);
+adder pcadd4(PC, 32'd4, PCPlus4);
+adder pcaddbranch(PC, ImmExt, PCTarget);
+mux2 #(32) pcmux(PCPlus4, PCTarget, PCSrc, PCNext);
+
+// register file logic
+regfile rf(clk, RegWrite, Instr[19:15], Instr[24:20],
+Instr[11:7], Result, SrcA, WriteData);
+extend ext(Instr[31:7], ImmSrc, ImmExt);
+
+// ALU logic
+mux2 #(32) srcbmux(WriteData, ImmExt, ALUSrc, SrcB);
+alu alu(SrcA, SrcB, ALUControl, ALUResult, Zero);
+mux3 #(32) resultmux(ALUResult, ReadData, PCPlus4,
+ResultSrc, Result);
+
+endmodule
+
+module imem(
+    input logic [31:0] a,
+    output logic [31:0] rd
+);
+
+logic [31:0] RAM[127:0];
+
+// initial begin
+//    $readmemh("riscvtest.txt", RAM);
+//end
+
+initial begin
+    RAM[00] = 32'h00500113;
+    RAM[01] = 32'h00C00193;
+    RAM[02] = 32'hFF718393;
+    RAM[03] = 32'h0023E233;
+    RAM[04] = 32'h0041F2B3;
+    RAM[05] = 32'h004282B3;
+    RAM[06] = 32'h02728863;
+    RAM[07] = 32'h0041A233;
+    RAM[08] = 32'h00020463;
+    RAM[09] = 32'h00000293;
+    RAM[10] = 32'h0023A233;
+    RAM[11] = 32'h005203B3;
+    RAM[12] = 32'h402383B3;
+    RAM[13] = 32'h0471AA23;
+    RAM[14] = 32'h06002103;
+    RAM[15] = 32'h005104B3;
+    RAM[16] = 32'h008001EF;
+    RAM[17] = 32'h00100113;
+    RAM[18] = 32'h00910133;
+    RAM[19] = 32'h0221A023;
+    RAM[20] = 32'h00100513;
+    RAM[21] = 32'h00c00593;
+    RAM[22] = 32'h00a50533;
+    RAM[23] = 32'hfff58593;
+    RAM[24] = 32'h00058463;
+    RAM[25] = 32'hfe000ae3;
+    RAM[26] = 32'h00100593;
+    RAM[27] = 32'h00b52023;
+    RAM[28] = 32'h00200593;
+    RAM[29] = 32'h00b52223;
+    RAM[30] = 32'h00300593;
+    RAM[31] = 32'h00b52423;
+    RAM[32] = 32'h00400593;
+    RAM[33] = 32'h00b52623;
+    RAM[34] = 32'h00100593;
+    RAM[35] = 32'h00b52823;
+    RAM[36] = 32'h00200593;
+    RAM[37] = 32'h00b52a23;
+    RAM[38] = 32'h00300593;
+    RAM[39] = 32'h00b52c23;
+    RAM[40] = 32'h00400593;
+    RAM[41] = 32'h00b52e23;
+    RAM[42] = 32'h00100593;
+    RAM[43] = 32'h02b52023;
+    RAM[44] = 32'h00200593;
+    RAM[45] = 32'h02b52223;
+    RAM[46] = 32'h00300593;
+    RAM[47] = 32'h02b52423;
+    RAM[48] = 32'h00400593;
+    RAM[49] = 32'h02b52623;
+    RAM[50] = 32'h00100593;
+    RAM[51] = 32'h02b52823;
+    RAM[52] = 32'h00200593;
+    RAM[53] = 32'h02b52a23;
+    RAM[54] = 32'h00300593;
+    RAM[55] = 32'h02b52c23;
+    RAM[56] = 32'h00400593;
+    RAM[57] = 32'h02b52e23;
+    RAM[58] = 32'h00100593;
+    RAM[59] = 32'h04b52023;
+    RAM[60] = 32'h00200593;
+    RAM[61] = 32'h04b52223;
+    RAM[62] = 32'h00300593;
+    RAM[63] = 32'h04b52423;
+    RAM[64] = 32'h00100593;
+    RAM[65] = 32'h04b52623;
+    RAM[66] = 32'h00000593;
+    RAM[67] = 32'h04b52623;
+    RAM[68] = 32'h05052683;
+    RAM[69] = 32'hfe068ee3;
+    RAM[70] = 32'h05452a03;
+    RAM[71] = 32'h05852a83;
+    RAM[72] = 32'h05c52b03;
+    RAM[73] = 32'h06052b83;
+    RAM[74] = 32'h0c800713;
+    RAM[75] = 32'h01472023;
+    RAM[76] = 32'h01572223;
+    RAM[77] = 32'h01672423;
+    RAM[78] = 32'h01772623;
+    RAM[79] = 32'h06452a03;
+    RAM[80] = 32'h06852a83;
+    RAM[81] = 32'h06c52b03;
+    RAM[82] = 32'h07052b83;
+    RAM[83] = 32'h01472823;
+    RAM[84] = 32'h01572a23;
+    RAM[85] = 32'h01672c23;
+    RAM[86] = 32'h01772e23;
+    RAM[87] = 32'h07452a03;
+    RAM[88] = 32'h07852a83;
+    RAM[89] = 32'h07c52b03;
+    RAM[90] = 32'h08052b83;
+    RAM[91] = 32'h03472023;
+    RAM[92] = 32'h03572223;
+    RAM[93] = 32'h03672423;
+    RAM[94] = 32'h03772623;
+    RAM[95] = 32'h08452a03;
+    RAM[96] = 32'h08852a83;
+    RAM[97] = 32'h08c52b03;
+    RAM[98] = 32'h09052b83;
+    RAM[99] = 32'h03472823;
+    RAM[100] = 32'h03572a23;
+    RAM[101] = 32'h03672c23;
+    RAM[102] = 32'h03772e23;
+    RAM[103] = 32'h00000063;
+end
+
+assign rd = RAM[a[31:2]]; // word aligned
+
+endmodule
+
+module maindec(
+    input  logic [6:0] op,
+    output logic [1:0] ResultSrc,
+    output logic       MemWrite,
+    output logic       Branch,
+    output logic       ALUSrc,
+    output logic       RegWrite,
+    output logic       Jump,
+    output logic [1:0] ImmSrc,
+    output logic [1:0] ALUOp
+);
+
+logic [10:0] controls;
+
+assign {RegWrite, ImmSrc, ALUSrc, MemWrite,
+ResultSrc, Branch, ALUOp, Jump} = controls;
+
+always_comb begin 
+case(op)
+// RegWrite_ImmSrc_ALUSrc_MemWrite_ResultSrc_Branch_ALUOp_Jump
+7'b0000011: controls = 11'b1_00_1_0_01_0_00_0; // lw
+7'b0100011: controls = 11'b0_01_1_1_00_0_00_0; // sw
+7'b0110011: controls = 11'b1_xx_0_0_00_0_10_0; // R–type
+7'b1100011: controls = 11'b0_10_0_0_00_1_01_0; // beq
+7'b0010011: controls = 11'b1_00_1_0_00_0_10_0; // I–type ALU
+7'b1101111: controls = 11'b1_11_0_0_10_0_00_1; // jal
+default: controls = 11'bx_xx_x_x_xx_x_xx_x; // ???
+endcase
+end
+
+endmodule
+
+module regfile(
+    input  logic clk,
+    input  logic we3,
+    input  logic [04:0] a1,
+    input  logic [04:0] a2,
+    input  logic [04:0] a3,
+    input  logic [31:0] wd3,
+    output logic [31:0] rd1,
+    output logic [31:0] rd2
+);
+
+logic [31:0] rf[31:0];
+
+// three ported register file
+// read two ports combinationally (A1/RD1, A2/RD2)
+// write third port on rising edge of clock (A3/WD3/WE3)
+// register 0 hardwired to 0
+
+always_ff @(posedge clk) begin
+    if (we3) rf[a3] <= wd3;
+end
+
+assign rd1 = (a1 != 0) ? rf[a1] : 0;
+assign rd2 = (a2 != 0) ? rf[a2] : 0;
+
+endmodule
+
+module riscvsingle (
+    input  logic        clk,
+    input  logic        reset,
+    output logic [31:0] PC,
+    input  logic [31:0] Instr,
+    output logic        MemWrite,
+    output logic [31:0] ALUResult,
+    output logic [31:0] WriteData,
+    input  logic [31:0] ReadData
+);
+
+logic       ALUSrc, RegWrite, Jump, Zero;
+logic [1:0] ResultSrc, ImmSrc;
+logic [2:0] ALUControl;
+
+controller c(
+    Instr [06:00] , 
+    Instr [14:12] , 
+    Instr [30]    , 
+    Zero          , 
+    ResultSrc     , 
+    MemWrite      , 
+    PCSrc         , 
+    ALUSrc        , 
+    RegWrite      , 
+    Jump          , 
+    ImmSrc        , 
+    ALUControl
+);
+
+datapath dp(
+    clk        ,     
+    reset      ,
+    ResultSrc  ,
+    PCSrc      ,
+    ALUSrc     , 
+    RegWrite   ,        
+    ImmSrc     , 
+    ALUControl ,    
+    Zero       ,     
+    PC         ,
+    Instr      ,
+    ALUResult  ,     
+    WriteData  ,
+    ReadData
+);
+
+endmodule
+
+
+module testbench();
+
+logic clk;
+logic reset;
+logic [31:0] WriteData, DataAdr;
+logic MemWrite;
+
+// instantiate device to be tested
+top dut(clk, reset, WriteData, DataAdr, MemWrite);
+
+// initialize test
+initial begin
+    reset <= 1; # 22; reset <= 0;
+//    @(posedge clk); MemWrite <= 1; @(posedge clk); MemWrite <= 0;
+end
+
+// generate clock to sequence tests
+always begin
+    clk <= 1; # 5; clk <= 0; # 5;
+end
+
+// check results
+always @(negedge clk) begin
+    if(MemWrite) begin
+        if(DataAdr === 100 & WriteData === 25) begin
+        $display("Simulation succeeded");
+        #10000
+        $stop;
+        end else if (DataAdr !== 96) begin
+        $display("Simulation failed");
+        $stop;
+        end
+    end
+end
+
+endmodule
+
+00500113
+00C00193
+FF718393
+0023E233
+0041F2B3
+004282B3
+02728863
+0041A233
+00020463
+00000293
+0023A233
+005203B3
+402383B3
+0471AA23
+06002103
+005104B3
+008001EF
+00100113
+00910133
+0221A023
+00100513
+00c00593
+00a50533
+fff58593
+00058463
+fe000ae3
+00100593
+00b52023
+00200593
+00b52223
+00300593
+00b52423
+00400593
+00b52623
+00100593
+00b52823
+00200593
+00b52a23
+00300593
+00b52c23
+00400593
+00b52e23
+00100593
+02b52023
+00200593
+02b52223
+00300593
+02b52423
+00400593
+02b52623
+00100593
+02b52823
+00200593
+02b52a23
+00300593
+02b52c23
+00400593
+02b52e23
+00100593
+04b52023
+00200593
+04b52223
+00300593
+04b52423
+00100593
+04b52623
+00000593
+04b52623
+05052683
+fe068ee3
+05452a03
+05852a83
+05c52b03
+06052b83
+0c800713
+01472023
+01572223
+01672423
+01772623
+06452a03
+06852a83
+06c52b03
+07052b83
+01472823
+01572a23
+01672c23
+01772e23
+07452a03
+07852a83
+07c52b03
+08052b83
+03472023
+03572223
+03672423
+03772623
+08452a03
+08852a83
+08c52b03
+09052b83
+03472823
+03572a23
+03672c23
+03772e23
+00000063
